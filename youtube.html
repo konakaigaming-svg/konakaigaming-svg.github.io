@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="referrer" content="no-referrer">
+    <title>YouTube Audio Hub</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0f0f; color: white; text-align: center; padding: 40px; }
+        .box { max-width: 850px; margin: auto; background: #1a1a1a; padding: 25px; border-radius: 15px; border: 1px solid #333; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .input-group { display: flex; gap: 10px; margin-bottom: 20px; }
+        input { flex-grow: 1; padding: 12px; border-radius: 8px; border: 1px solid #444; background: #000; color: white; }
+        button { padding: 12px 24px; background: #cc0000; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        button:hover { background: #ff0000; scale: 1.02; }
+        #video-wrapper { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; background: #000; }
+        #video-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+        .footer { color: #666; font-size: 0.8rem; margin-top: 20px; line-height: 1.5; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>YouTube Audio Player</h2>
+    
+    <div class="input-group">
+        <input type="text" id="urlInput" placeholder="Paste YouTube link here...">
+        <button onclick="updatePlayer()">Load Track</button>
+    </div>
+
+    <div id="video-wrapper">
+        <div id="placeholder" style="padding: 20% 0; color: #444;">Ready to Play</div>
+    </div>
+
+    <div class="footer">
+        <strong>Fixing Error 153:</strong> If a video fails, try a "Lyric" or "Topic" version of the song.<br>
+        These have fewer copyright restrictions for embedded players.
+    </div>
+</div>
+
+<script>
+    function updatePlayer() {
+        const url = document.getElementById('urlInput').value;
+        const videoId = extractId(url);
+        
+        if (videoId) {
+            const wrapper = document.getElementById('video-wrapper');
+            // Using 'www.youtube.com' instead of 'nocookie' for better compatibility with official music
+            // Adding widget_referrer tricks the player into thinking it's on a valid domain
+            const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&showinfo=0&iv_load_policy=3&widget_referrer=https://www.youtube.com`;
+            
+            wrapper.innerHTML = `
+                <iframe 
+                    id="ytPlayer"
+                    src="${embedUrl}" 
+                    allow="autoplay; encrypted-media" 
+                    allowfullscreen
+                    referrerpolicy="no-referrer">
+                </iframe>`;
+        } else {
+            alert("Could not find a Video ID. Make sure the link is correct!");
+        }
+    }
+
+    function extractId(url) {
+        // This regex is much tougher—it strips away timestamps (&t=) and playlist info
+        const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+        const match = url.match(regExp);
+        return (match && match[7].length == 11) ? match[7] : null;
+    }
+
+    // Allow pressing "Enter" to load
+    document.getElementById("urlInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            updatePlayer();
+        }
+    });
+</script>
+
+</body>
+</html>
